@@ -1,0 +1,50 @@
+media:
+  input: img
+  output: /img
+
+content:
+  - name: site
+    label: موقعي
+    type: file
+    path: content.json
+    fields:
+      - name: intro
+        label: النبذة
+        type: text
+      - name: projects
+        label: المشاريع
+        type: object
+        list: true
+        fields:
+          - { name: name, label: اسم المشروع, type: string, required: true }
+          - { name: about, label: وش يسوي ووش دورك, type: text }
+          - { name: link, label: الرابط (يبدأ بـ https), type: string }
+          - { name: image, label: صورة, type: image }
+      - name: achievements
+        label: الإنجازات
+        type: object
+        list: true
+        fields:
+          - { name: date, label: التاريخ, type: string }
+          - { name: title, label: العنوان, type: string, required: true }
+          - { name: text, label: التفاصيل, type: text }
+      - name: certs
+        label: الشهادات
+        type: object
+        list: true
+        fields:
+          - { name: image, label: صورة الشهادة, type: image, required: true }
+          - { name: name, label: اسم الشهادة, type: string, required: true }
+          - { name: issuer, label: الجهة والتاريخ, type: string }
+          - name: kind
+            label: النوع
+            type: select
+            options:
+              values: [تقنية, مهارات, ناسا]
+      - name: contact
+        label: التواصل
+        type: object
+        fields:
+          - { name: email, label: الإيميل, type: string }
+          - { name: phone, label: الجوال, type: string }
+          - { name: linkedin, label: رابط لينكدإن, type: string }

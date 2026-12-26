@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>قسّام حساب الطلعة</title>
+<meta name="claude:search" content="Arabic trip expense splitter: enter who paid what and see who transfers how much to whom. Emerald and copper on ivory. Also: bill splitter, تقسيم الحساب.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;800&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap"><style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f0e1,#0b211b);--ink:light-dark(#14261f,#f3ead8);--soft:light-dark(#50625a,#b3c2b8);--card:light-dark(#fffaf0,#123027);--line:light-dark(#d9ccb0,#2b4d41);--em:#0d4a3b;--deep:#07291f;--sand:#e9d3a8;--cop:#c8743c;--copt:light-dark(#a04e1c,#eba06c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Alexandria,Tahoma,sans-serif;font-weight:800;line-height:1.25;margin:0}
+h2{font-size:clamp(28px,4.4vw,42px)}h3{font-size:20px}p{margin:0}
+.band{padding:clamp(48px,7vw,92px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.lead{color:var(--soft);max-width:58ch;margin:10px 0 32px}
+a{color:inherit}:focus-visible{outline:3px solid var(--cop);outline-offset:3px}
+code,pre{font-family:"IBM Plex Mono",Consolas,monospace}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{background:var(--card);border-radius:18px;padding:clamp(16px,2.6vw,28px);box-shadow:0 14px 34px #07291f26}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 44px;gap:8px;margin-bottom:8px}
+.app input{width:100%;min-height:46px;font:16px "IBM Plex Sans Arabic",Tahoma,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.app input[aria-invalid=true]{border:2px solid #c0392b}
+.x{border:0;background:none;color:var(--soft);font-size:22px;cursor:pointer;border-radius:9px}
+.add{min-height:44px;border:1px dashed var(--copt);background:none;color:var(--copt);border-radius:9px;width:100%;font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;cursor:pointer}
+.res{margin-top:18px;background:var(--em);color:#f7f0e1;border-radius:12px;padding:18px}
+.res strong{font:800 26px Alexandria,Tahoma,sans-serif}.res ul{list-style:none;margin:10px 0 0;padding:0}.res li{padding:8px 0;border-top:1px solid #ffffff2b}
+main{max-width:620px;margin:auto;padding:32px 18px}h1{font-size:34px;margin:14px 0 6px}.note{color:var(--soft);margin-bottom:22px}</style></head><body><main><a href="index.html">رجوع لموقع تركي</a><h1>قسّام حساب الطلعة</h1><p class="note">نسخة ويب مصغّرة من فكرة مشروع بايثون جماعي. الأسماء والمبالغ تجريبية، عدّلها براحتك. <a href="https://github.com/turki-dajam/trip-splitter">الكود الأصلي على GitHub</a></p>
+<div class="app"><div id="rows"></div><button class="add" id="add" type="button">أضف شخصًا</button><div class="res" id="res" aria-live="polite"></div></div></main>
+<script>{
+const $=i=>document.getElementById(i);
+let ppl=[['محمد','300'],['سعد','90'],['فهد','0'],['خالد','50']];
+const latin=s=>s.trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.');
+const money=h=>(h/100).toLocaleString('en',{maximumFractionDigits:2})+' ريال';
+const line=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
+function calc(){
+  const res=$('res'),names=ppl.map(p=>p[0].trim()),nums=ppl.map(p=>latin(p[1]));let err='';
+  ppl.forEach((p,i)=>{
+    const badN=!names[i]||names.indexOf(names[i])!==i,badA=!/^\d{1,7}(\.\d{1,2})?$/.test(nums[i]);
+    $('n'+i).setAttribute('aria-invalid',badN);$('a'+i).setAttribute('aria-invalid',badA);
+    if(!err&&badN)err=names[i]?'الاسم «'+names[i]+'» مكرر، غيّره عشان نفرّق بينهم.':'فيه اسم ناقص.';
+    if(!err&&badA)err='اكتب مبلغًا صحيحًا عند '+names[i]+'، مثل 50 أو 12.5.';
+  });
+  if(err)return res.replaceChildren(line('span',err));
+  const paid=nums.map(n=>Math.round(n*100)),sum=paid.reduce((a,b)=>a+b,0),n=paid.length,base=Math.floor(sum/n),extra=sum-base*n;
+  const bal=paid.map((p,i)=>({n:names[i],b:p-base-(i<extra?1:0)}));
+  const owe=bal.filter(x=>x.b<0).sort((a,b)=>a.b-b.b),get=bal.filter(x=>x.b>0).sort((a,b)=>b.b-a.b),ul=document.createElement('ul');
+  while(owe.length&&get.length){
+    const v=Math.min(-owe[0].b,get[0].b);ul.append(line('li',owe[0].n+' يحوّل لـ '+get[0].n+': '+money(v)));
+    owe[0].b+=v;get[0].b-=v;if(!owe[0].b)owe.shift();if(!get[0].b)get.shift();
+  }
+  if(!ul.children.length)ul.append(line('li','الحساب متساوي، ما أحد عليه شي.'));
+  res.replaceChildren(line('div','نصيب كل واحد'),line('strong',money(sum/n)),ul);
+}
+function draw(){
+  $('rows').replaceChildren(...ppl.map((p,i)=>{
+    const r=document.createElement('div');r.className='row';
+    [['n','الاسم'],['a','كم دفع']].forEach(([k,l],j)=>{const e=document.createElement('input');e.id=k+i;e.value=p[j];e.placeholder=l;e.maxLength=20;e.setAttribute('aria-label',l+' '+(i+1));if(j)e.inputMode='decimal';e.oninput=()=>{p[j]=e.value;calc()};r.append(e)});
+    const x=line('button','×');x.className='x';x.type='button';x.setAttribute('aria-label','احذف الشخص '+(i+1));x.disabled=ppl.length<3;x.onclick=()=>{ppl.splice(i,1);draw()};r.append(x);return r}));
+  $('add').hidden=ppl.length>7;calc();
+}
+$('add').onclick=()=>{ppl.push(['','0']);draw();$('n'+(ppl.length-1)).focus()};
+const hot=window.claude?.hot,start=d=>{if(Array.isArray(d?.ppl))ppl=d.ppl;draw()};
+hot?.snapshot?.(()=>({ppl}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
